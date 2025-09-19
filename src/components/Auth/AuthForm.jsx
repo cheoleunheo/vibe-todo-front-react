@@ -72,7 +72,18 @@ const AuthForm = () => {
       // 성공 시 폼 초기화
       setLoginData({ email: '', password: '' });
     } catch (error) {
-      setErrors({ login: error.message });
+      // 백엔드에서 보낸 에러 코드에 따라 다른 메시지 표시
+      let errorMessage = error.message;
+      
+      if (error.message.includes('USER_NOT_FOUND') || error.message.includes('존재하지 않는 사용자')) {
+        errorMessage = '존재하지 않는 사용자입니다. 회원가입을 먼저 진행해주세요.';
+      } else if (error.message.includes('INVALID_PASSWORD') || error.message.includes('비밀번호가 올바르지 않습니다')) {
+        errorMessage = '비밀번호가 올바르지 않습니다. 다시 확인해주세요.';
+      } else if (error.message.includes('이메일과 비밀번호를 입력해주세요')) {
+        errorMessage = '이메일과 비밀번호를 모두 입력해주세요.';
+      }
+      
+      setErrors({ login: errorMessage });
     } finally {
       setLoading(false);
     }
@@ -145,7 +156,30 @@ const AuthForm = () => {
         {/* 로그인 폼 */}
         {activeTab === 'login' && (
           <form className="auth-form" onSubmit={handleLogin}>
-            {errors.login && <div className="error-message">{errors.login}</div>}
+            {errors.login && (
+              <div className="error-message">
+                {errors.login}
+                {errors.login.includes('존재하지 않는 사용자') && (
+                  <div style={{ marginTop: '8px' }}>
+                    <button 
+                      type="button" 
+                      className="link-button"
+                      onClick={() => setActiveTab('register')}
+                      style={{ 
+                        background: 'none', 
+                        border: 'none', 
+                        color: '#646cff', 
+                        textDecoration: 'underline', 
+                        cursor: 'pointer',
+                        fontSize: '14px'
+                      }}
+                    >
+                      회원가입하러 가기 →
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             
             <div className="form-group">
               <label htmlFor="login-email">이메일</label>

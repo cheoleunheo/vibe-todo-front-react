@@ -30,9 +30,10 @@ export const AuthProvider = ({ children }) => {
       setUser(response.user);
     } catch (error) {
       console.error('인증 상태 확인 실패:', error);
-      // 토큰이 유효하지 않은 경우에만 제거
-      if (error.message.includes('토큰') || error.message.includes('인증')) {
+      // 토큰이 유효하지 않은 경우 토큰 제거
+      if (error.message.includes('토큰') || error.message.includes('인증') || error.message.includes('401')) {
         tokenManager.removeToken();
+        setUser(null);
       }
     } finally {
       setLoading(false);
